@@ -39,6 +39,7 @@ def main():
     p = argparse.ArgumentParser(description="合并 notes/*.json → sources.json + facts.json")
     p.add_argument("--run", required=True, help="运行目录（含 plan.json 与 notes/）")
     p.add_argument("--min-facts", type=int, default=2, help="每个子问题最少事实数（默认 2）")
+    p.add_argument("--fresh", action="store_true", help="忽略已有 sources.json，全部重新编号（默认沿用已有编号，保证多轮引用稳定）")
     args = p.parse_args()
 
     run = Path(args.run)
@@ -52,6 +53,20 @@ def main():
     sources, src_index = [], {}
     facts, dropped = [], 0
     queries_used = defaultdict(list)
+
+    # 多轮运行：沿用已有 sources.json 的编号，新来源从 max(id)+1 开始，保证旧报告引用不漂移
+    if (run / "sources.json").exists() and not args.fresh:
+        try:
+            for s in json.loads((run / "sources.json").read_text(encoding="utf-8")):
+                u = norm_url(s["url"])
+                sid = int(s["id"])
+                src_index[u] = sid
+                sources.append({"id": sid, "title": s.get("title", u), "url": u})
+            if sources:
+                print(f"[i] 沿用已有来源编号 {len(sources)} 个（--fresh 可重新编号）")
+        except Exception as e:  # noqa: BLE001
+            print(f"[警告] 读取已有 sources.json 失败，重新编号: {e}")
+            sources, src_index = [], {}
 
     files = sorted(notes_dir.glob("*.json")) if notes_dir.exists() else []
     for f in files:
@@ -71,7 +86,7 @@ def main():
                 dropped += 1
                 continue
             if url not in src_index:
-                sid = len(sources) + 1
+                sid = max((s["id"] for s in sources), default=0) + 1
                 src_index[url] = sid
                 sources.append({"id": sid, "title": str(fact.get("source_title") or url).strip(), "url": url})
             conf = str(fact.get("confidence", "medium")).lower()

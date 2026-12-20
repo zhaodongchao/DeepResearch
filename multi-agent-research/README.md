@@ -47,7 +47,9 @@
 | Lead（主对话） | 用户问题 | `plan.json`、派发、汇总 | 不亲自搜；只读 `facts.json` 与 critique |
 | Researcher ×N（并行） | 1 个子问题 + 查询词 + 查询上限 | `notes/qN.json` | 4–8 条带 URL 的事实；不回传正文；≤6 次搜索 |
 | Critic | plan / facts / sources / notes | `critique_rN.json` | 只读文件；按 6 条标准判 ready；给缺口查询词 |
-| Writer | plan / facts / sources / critique | `report.md` | 只用 facts 里的事实；每个论断带 `[n]`；不写参考来源 |
+| Critic（红队版，可选） | 同上 + `report.md` | `critique_redteam_r2.json` | 攻击结论、找反例与遗漏；gaps ≤3 且必须能一次搜索裁决 |
+| Fact Checker（可选，推荐） | facts / sources / 8–12 个 fid | `fact_check.json` | 打开原文逐条核对；只判 supported / partial / unsupported / unreachable |
+| Writer | plan / facts / sources / critique / fact_check | `report.md` | 只用 facts 里的事实；每个论断带 `[n]`；不写参考来源 |
 | 脚本 | 文件 | `sources.json` / `facts.json` / `citation_report.json` | 丢弃无 URL 事实；校验无效引用 |
 
 设计要点：**上下文隔离**（Writer 看不到搜索过程）、**一个子问题一个文件**（互不覆盖）、**停止条件先写死**（ready / 轮次 / 预算 / 无新事实，任一触发即停）、**引用可验证**（脚本校验，不靠模型自觉）。
@@ -111,12 +113,32 @@ python scripts/check_citations.py --run <run_dir> --fix    # 引用校验 + 重�
 2. **电芯"一超二强"**：宁德时代稳居第一；第二、三名在亿纬锂能与海辰储能之间随统计机构与周期互换（差距约 4GWh，属同一量级）。
 3. **"价格战结束"不成立**：半年度加权均价同比上涨（2h +8.3%、4h +21.1%），但月度与集采最低价仍贴近 0.50 元/Wh，判断为"结构性涨价、局部探底"。
 
-### 这次运行暴露的局限（也是下一步改造点）
+### 第二轮：红队复审 + 事实核查 + 补搜 + 修订（11:14 → 11:19，约 4 分钟）
 
-- 三个研究员都打满 6 次查询上限，没有余量做交叉核验；
-- q3 的关税税率、月度价格等来自百家号/搜狐转载，来源 21 为单一自媒体测算（low）——Critic 标出、Writer 已降级表述，但**没有专门的事实核查角色**去打开 URL 核对；
-- 集成商分企业份额、单 Wh 盈利等数据缺失，属于公开信息缺口；
-- 因为 Critic 首轮就判 ready，第 2 轮补搜没有触发，循环的"补搜路径"尚未在实战中验证（可用 `--min-facts 4` 或收紧 Critic 标准来触发）。
+因为首轮 Critic 直接判 ready，第 2 轮专门用来验证"补搜循环"与"事实核查"两条路径。v1 归档为 `report_v1.md`，v2 覆盖 `report.md`。
+
+| 步骤 | 执行者 | 结果 |
+|---|---|---|
+| 红队复审 | redteam-1 | `ready: false`；6 条 attacks（2 high / 4 medium）；3 个 gaps |
+| 事实核查 | fact-checker-1 | 10 条：supported 8、partial 2、unsupported 0、unreachable 0 |
+| 补搜（第 2 轮） | researcher-1/2/3-r2 并行 | 各 2 次查询，15 条新事实；总查询 24/24，预算用尽 |
+| 合并 | `merge_notes.py` | 45 条事实、32 个来源（沿用旧编号 22 + 新增 10） |
+| 修订成稿 | writer-2 | 约 3180 字、58 处引用、覆盖 30 个来源 |
+| 引用校验 | `check_citations.py --fix` | 30/32 被引用（6、11 未引用）、0 无效，通过 |
+
+**红队抓到的两个 high 级问题（都已修正）**
+
+1. **装机叙事自相矛盾**：6 月底 168.3GW 与年底预计 1.8 亿千瓦并存，隐含下半年只增 11.7GW、全年新增或降四成。补搜得到前三季度新增 35.30GW/102.31GWh（功率 -3% / 能量 +6%）、Q3 单季 +46%，报告改为"累计继续增长、新增前低后高"，并指出 181.7GW 推算值与 1.8 亿千瓦口径不衔接。
+2. **价格比较是回避**：11 月 4h 均价 0.53 元/Wh 已低于上半年 0.5413 元/Wh。报告改为"上半年加权均价上涨、下半年重新回落"，并结合电芯 0.365 元/Wh 涨超 20% 给出"成本推动 + 系统端回落"的解释。
+
+另外 4 条 medium 攻击（96% 产能利用率推出议价能力回升、集成商排名单一来源、遗漏海博思创/比亚迪/华为与工商业储能、298GWh 是签约订单含抢出口）均已落实；并用毛利率数据（宁德 Q3 20.69% 创新低、亿纬 H1 12.51%）把"从价格战转向价值竞争"降级为会议主张。
+
+**事实核查抓到的 2 条 partial（都已修正）**
+
+- `f029`：原文查不到"64.9%"，只支持 301 关税 7.5%→25% 与自媒体测算 40.9% → 删除 64.9%；
+- `f017`：原文无"首份"说法，且该文来源标注为阳光电源 → 去掉"首份"并披露利益相关方。
+
+**第 2 轮暴露的新问题**：`fact_check.json` 出现过一处键名笔误（`"f013",` 缺 `"fid":`），主控用正则修复后才解析——说明子代理输出要加 `json.load` 校验；两条 partial 都是"表述放大"而非数字错误，`roles/researcher.md` 可加一句"不要补充原文没有的'首份/最/唯一'等限定词"。
 
 ### 复现
 
@@ -132,10 +154,10 @@ python scripts/check_citations.py --run demo-run/ess-storage-2026 --fix
 
 | 想加什么 | 怎么做 |
 |---|---|
-| 事实核查角色 | 新增 `roles/fact_checker.md`：随机抽 3 条 `high` 事实，打开 `source_url` 核对数字，输出 `fact_check.json`；不通过则回退给 Writer 改 |
+| 事实核查角色 | 已内置 `roles/fact_checker.md`：挑 8–12 条关键事实打开原文核对，输出 `fact_check.json` |
+| 红蓝对抗 | 已内置 `roles/critic_redteam.md`：攻击结论、找反例与遗漏；可再加一个"裁判"角色裁决红队与 Writer 的争议 |
 | 定量分析 | 新增 `roles/analyst.md`：读 `facts.json`，产出对比表/份额测算，Writer 引用表格而非自己算 |
 | 强制至少一轮补搜 | Critic 标准加一条"首轮必须至少给 1 个缺口"；或 `merge_notes.py --min-facts 4` |
-| 红蓝对抗 | 把 Critic 的 prompt 换成"你是反方，任务是推翻现有结论"，并设轮次上限 1 |
 | 省成本 | Researcher 换轻量模型；并行数 3 → 2；查询上限 6 → 4 |
 | 接专业数据源 | 子代理接入 MCP / 连接器（金融数据、专利、学术库），并在 researcher 的来源优先级里加一条 |
 | 输出成稿格式 | Writer 之后加一个格式化步骤：转 Word / PPT / 飞书文档 |

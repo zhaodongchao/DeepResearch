@@ -27,6 +27,8 @@ multi-agent-research/
 ├── roles/
 │   ├── researcher.md        ← 并行研究员：一个子问题 → 一个 notes/qN.json
 │   ├── critic.md            ← 审稿人：判断证据够不够、缺口与矛盾
+│   ├── critic_redteam.md    ← 红队审稿人：攻击结论、找反例与遗漏（可选）
+│   ├── fact_checker.md      ← 事实核查员：打开原文核对关键数字（可选，推荐）
 │   └── writer.md            ← 撰写人：只读文件 → report.md
 ├── scripts/
 │   ├── merge_notes.py       ← 合并 notes → sources.json + facts.json，输出覆盖表
@@ -87,6 +89,17 @@ python <skill>/scripts/merge_notes.py --run <run_dir>
 - **停止条件**（任一满足即停）：Critic ready / 轮次达到上限（默认 2 轮补搜）/ 查询预算用尽 / 连续一轮没有新增事实。
 - 预算：总查询数默认 ≤ 24；每轮把已用查询数记进 `run_log.md`。
 
+**红队复审（可选，第二轮推荐）**：当用户要求"挑战结论/红队/再审一遍"，或第一轮过于顺利（Critic 首轮就 ready）时，把 Critic 换成红队版：`roles/critic_redteam.md` → 输出 `critique_redteam_r2.json`（attacks + gaps）。红队只接受**能靠一次搜索裁决**的 gaps，最多 3 项；主控按剩余预算取 1–3 项补派 Researcher。
+
+**多轮文件命名**：补搜笔记写成 `notes/r2_<qid>.json`（`r2_` 前缀让文件名排在 `q3.json` 之后），保证已有 `fid` 稳定；`merge_notes.py` 默认**沿用已有 `sources.json` 的来源编号**，新来源从 max(id)+1 开始，旧报告的 `[n]` 不会漂移（`--fresh` 可强制重排）。
+
+### Step 4.5 · 事实核查（可选，推荐）→ `fact_check.json`
+派一个 Fact Checker 子代理（`roles/fact_checker.md`），给它 `facts.json`、`sources.json` 和 8–12 个待核查 `fid`：
+- 优先挑：`low`/`medium` 置信度、来源是自媒体/转载、被正文用作主结论依据的 `high` 事实；
+- 它逐条 WebFetch 打开 `source_url`，输出 `supported / partial / unsupported / unreachable` + 原文摘句；
+- `partial` / `unsupported` 的结论必须交给 Writer 修订（降级表述、改数字或删除），`severity: high` 的必须先处理再成稿；
+- 子代理偶尔写出非法 JSON（如漏了 `"fid":`），主控先 `json.load` 校验，修复或重派，不要直接吞掉。
+
 ### Step 5 · Writer 成稿 → `report.md`
 派 Writer 子代理，prompt = `roles/writer.md` 全文 + 输入（plan.json、facts.json、sources.json，必要时 critique） + 输出 `<run_dir>/report.md`。
 Writer **只看文件**，看不到搜索过程，这是刻意的上下文隔离。
@@ -113,6 +126,9 @@ python <skill>/scripts/check_citations.py --run <run_dir> --fix
 6. **事实必须带 URL**：没有 `source_url` 的 claim 在合并阶段直接丢弃。
 7. **不确定显式标注**：`uncertain` 数组 + `confidence`；矛盾的事实两条都留。
 8. **停止条件先写死**：轮次、查询预算、无新事实三条任一触发即停，避免无尽搜索。
+9. **修订而非重写**：第二轮让 Writer 在 `report_v1.md` 基础上改，逐条落实红队 attacks 与 fact_check 结论；旧版归档为 `report_v1.md`。
+10. **引用编号跨轮稳定**：补搜文件用 `r2_` 前缀 + `merge_notes.py` 默认沿用已有来源编号，否则旧报告 `[n]` 会全部错位。
+11. **红队 gaps 必须可搜索裁决**：红队容易提"需要访谈/内部数据"的缺口，prompt 里要明确拒绝这类；预算有限时按 severity 取前 1–3 项。
 
 ## 改造点
 
@@ -121,6 +137,8 @@ python <skill>/scripts/check_citations.py --run <run_dir> --fix
 | 子问题怎么拆、查询词风格 | Step 1 的规划提示（主控自己） |
 | 取证标准、事实数量、来源偏好 | `roles/researcher.md` |
 | 判定 ready 的标准、补搜策略 | `roles/critic.md` |
+| 红队攻击角度、gaps 上限 | `roles/critic_redteam.md` |
+| 事实核查范围、判定口径 | `roles/fact_checker.md` |
 | 报告结构、语气、引用格式 | `roles/writer.md` |
 | 覆盖门槛、事实不足阈值 | `scripts/merge_notes.py --min-facts` |
 | 引用规则、参考来源格式 | `scripts/check_citations.py` |
