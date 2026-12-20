@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="累计装机规模（GW）">
+<rect x="0" y="0" width="720" height="420" fill="#ffffff"/>
+<text x="24" y="32" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="17" font-weight="600" fill="#1f2937">累计装机规模（GW）</text>
+<text x="24" y="54" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#6b7280">不同机构统计口径，不可直接比较</text>
+<line x1="64" y1="320.0" x2="692" y2="320.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="324.0" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">0</text>
+<line x1="64" y1="259.5" x2="692" y2="259.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="263.5" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">50</text>
+<line x1="64" y1="199.0" x2="692" y2="199.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="203.0" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">100</text>
+<line x1="64" y1="138.5" x2="692" y2="138.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="142.5" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">150</text>
+<line x1="64" y1="78.0" x2="692" y2="78.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="82.0" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">200</text>
+<text x="56" y="68" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">GW</text>
+<line x1="64" y1="320" x2="692" y2="320" stroke="#9ca3af" stroke-width="1"/>
+<rect x="104.5" y="155.4" width="76.0" height="164.6" rx="3" fill="#3b82f6"/>
+<text x="142.5" y="147.4" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">136</text>
+<text x="142.5" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">2025年底</text>
+<rect x="261.5" y="116.4" width="76.0" height="203.6" rx="3" fill="#3b82f6"/>
+<text x="299.5" y="108.4" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">168.3</text>
+<text x="299.5" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">2026年6月底</text>
+<rect x="418.5" y="100.1" width="76.0" height="219.9" rx="3" fill="#3b82f6"/>
+<text x="456.5" y="92.1" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">181.7</text>
+<text x="456.5" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">2026年9月底</text>
+<rect x="575.5" y="102.2" width="76.0" height="217.8" rx="3" fill="#3b82f6"/>
+<text x="613.5" y="94.2" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">180</text>
+<text x="613.5" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">2026年底</text>
+<text x="24" y="386" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">来源：[1][3][23][24][26]；2025年底1.36亿千瓦换算为136GW；9月底=168.3+13.4（据</text>
+<text x="24" y="402" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">[3][23][24]计算）；2026年底180GW为全国能源工作会议预计（1.8亿千瓦换算），非统计值</text>
+</svg>

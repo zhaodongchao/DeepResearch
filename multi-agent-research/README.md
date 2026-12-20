@@ -49,7 +49,7 @@
 | Critic | plan / facts / sources / notes | `critique_rN.json` | 只读文件；按 6 条标准判 ready；给缺口查询词 |
 | Critic（红队版，可选） | 同上 + `report.md` | `critique_redteam_r2.json` | 攻击结论、找反例与遗漏；gaps ≤3 且必须能一次搜索裁决 |
 | Fact Checker（可选，推荐） | facts / sources / 8–12 个 fid | `fact_check.json` | 打开原文逐条核对；只判 supported / partial / unsupported / unreachable |
-| Analyst（可选，收尾轮） | plan / facts / sources | `analysis.md` | 只产出 4 张对比表 + 3–5 条要点；每个数字带 `[n]`；不写正文 |
+| Analyst（可选，收尾轮） | plan / facts / sources | `analysis.md` + `charts.json` | 4 张对比表 + 2–4 张图表规格（bar / line）；每个数字带 `[n]`；不写正文、不写 SVG |
 | Judge（可选，红队之后） | 红队意见 / 核查结论 / 上一版报告 | `judge_r3.json` | 逐条判 resolved / partially / not_addressed，evidence 必须是报告原句；裁决争议并给措辞 |
 | Writer | plan / facts / sources / critique / fact_check / analysis / judge | `report.md` | 只用 facts 里的事实；每个论断带 `[n]`；表格原样搬运；不写参考来源 |
 | 脚本 | 文件 | `sources.json` / `facts.json` / `citation_report.json` | 丢弃无 URL 事实；校验无效引用 |
@@ -172,6 +172,36 @@ v2 归档为 `report_v2.md`，v3 覆盖 `report.md`。
 | 对比表 | 0 | 0 | 4 张 |
 | 正文引用 / 被引用来源 | 42 / 22 | 58 / 30 | 97（含表）/ 32 |
 
+### 第四轮：图表输出（17:36 → 17:38，约 2 分钟）
+
+v3 归档为 `report_v3.md`，v4 覆盖 `report.md`。本轮不新增搜索与事实，只把已有数字画成图并嵌入报告。
+
+```bash
+python scripts/make_charts.py --run demo-run/ess-storage-2026   # charts.json → charts/*.svg
+```
+
+| 编号 | 文件 | 类型 | 标题 | 数据（来源） |
+|---|---|---|---|---|
+| 图 1 | `charts/capacity.svg` | bar（蓝） | 累计装机规模（GW） | 136[1] / 168.3[3] / 181.7（据[3][23][24]计算）/ 180（预计）[26] |
+| 图 2 | `charts/system-price.svg` | line（青） | 4小时储能系统中标均价（元/Wh） | 0.5413（H1，换算）[3] / 0.62（10 月）[5] / 0.53（11 月）[4] |
+| 图 3 | `charts/gross-margin.svg` | bar（琥珀） | 头部企业毛利率（%） | 宁德 Q3 集团 20.69[30] / 宁德 H1 储能 23.96[31] / 亿纬 H1 储能 12.51[32] |
+
+**实现要点**
+
+- `scripts/make_charts.py`：零依赖（只写 SVG 文本），支持 `bar` / `line`，自动取整刻度、数值标签、底部注释折行（≤2 行）、缺数据画"无数据"占位；白底深字，GitHub 与任意 Markdown 阅读器都能显示；
+- 校验：`labels` 与 `values` 等长、`values` 必须为数字、`note` 必须含来源编号，不合法退出码 1；
+- 分工：**Analyst 只写 `charts.json`，脚本负责渲染，Writer 只嵌入不改图**（`![图 N · 标题](charts/<id>.svg)` + 图注），图表可复现、可重绘；
+- 每张图都带 `subtitle` + `note`：口径不同必须写明"不可直接比较"——四根装机柱子放在一起，口径不衔接一眼可见；
+- 3 张 SVG 已用无头 Chrome 转 PNG 目视检查（标题、刻度、标签、注释无重叠/截断），预览 PNG 不入库。
+
+**四版对比**
+
+| 指标 | v1 | v2 | v3 | v4 |
+|---|---|---|---|---|
+| 对比表 | 0 | 0 | 4 张 | 4 张 |
+| 图表 | 0 | 0 | 0 | 3 张（2 柱 + 1 线） |
+| 引用标记 / 被引用来源 | 42 / 22 | 58 / 30 | 97 / 32 | 108 / 32 |
+
 ### 复现
 
 ```bash
@@ -188,7 +218,8 @@ python scripts/check_citations.py --run demo-run/ess-storage-2026 --fix
 |---|---|
 | 事实核查角色 | 已内置 `roles/fact_checker.md`：挑 8–12 条关键事实打开原文核对，输出 `fact_check.json` |
 | 红蓝对抗 | 已内置 `roles/critic_redteam.md`：攻击结论、找反例与遗漏；可再加一个"裁判"角色裁决红队与 Writer 的争议 |
-| 定量分析 | 新增 `roles/analyst.md`：读 `facts.json`，产出对比表/份额测算，Writer 引用表格而非自己算 |
+| 定量分析 | 已内置 `roles/analyst.md`：读 `facts.json`，产出 4 张对比表 + `charts.json`（2–4 张图） |
+| 图表类型 / 配色 / 尺寸 | 改 `scripts/make_charts.py`（`PALETTE`、`W/H`、`draw_bar` / `draw_line`）；新增图种只需加一个 `draw_*` 函数 |
 | 强制至少一轮补搜 | Critic 标准加一条"首轮必须至少给 1 个缺口"；或 `merge_notes.py --min-facts 4` |
 | 省成本 | Researcher 换轻量模型；并行数 3 → 2；查询上限 6 → 4 |
 | 接专业数据源 | 子代理接入 MCP / 连接器（金融数据、专利、学术库），并在 researcher 的来源优先级里加一条 |
@@ -205,3 +236,4 @@ python scripts/check_citations.py --run demo-run/ess-storage-2026 --fix
 5. **事实不带 URL**：合并时无法去重、无法校验、无法追溯。没有 `source_url` 的 claim 直接丢弃。
 6. **让模型自己写参考来源**：编号容易错位。交给脚本按实际引用重写。
 7. **把口径差异当矛盾**：不同机构的统计差异应并列呈现，不要强行二选一，也不要因此无限补搜。
+8. **图表与表格数字打架**：图里的数字必须来自 `facts.json` 且与 `analysis.md` 一致；小数位交给脚本 `fmt()` 统一（最多 4 位），不要让 Writer 手改图或手改数字。

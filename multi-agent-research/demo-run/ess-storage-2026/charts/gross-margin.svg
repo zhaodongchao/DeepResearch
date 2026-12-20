@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="头部企业毛利率">
+<rect x="0" y="0" width="720" height="420" fill="#ffffff"/>
+<text x="24" y="32" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="17" font-weight="600" fill="#1f2937">头部企业毛利率</text>
+<text x="24" y="54" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#6b7280">集团整体与储能分部口径不同，不可直接比较</text>
+<line x1="64" y1="320.0" x2="692" y2="320.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="324.0" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">0</text>
+<line x1="64" y1="259.5" x2="692" y2="259.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="263.5" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">6.25</text>
+<line x1="64" y1="199.0" x2="692" y2="199.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="203.0" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">12.5</text>
+<line x1="64" y1="138.5" x2="692" y2="138.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="142.5" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">18.75</text>
+<line x1="64" y1="78.0" x2="692" y2="78.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56" y="82.0" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">25</text>
+<text x="56" y="68" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">%</text>
+<line x1="64" y1="320" x2="692" y2="320" stroke="#9ca3af" stroke-width="1"/>
+<rect x="130.7" y="119.7" width="76.0" height="200.3" rx="3" fill="#f59e0b"/>
+<text x="168.7" y="111.7" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">20.69</text>
+<text x="168.7" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">宁德Q3集团</text>
+<rect x="340.0" y="88.1" width="76.0" height="231.9" rx="3" fill="#f59e0b"/>
+<text x="378.0" y="80.1" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">23.96</text>
+<text x="378.0" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">宁德H1储能</text>
+<rect x="549.3" y="198.9" width="76.0" height="121.1" rx="3" fill="#f59e0b"/>
+<text x="587.3" y="190.9" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">12.51</text>
+<text x="587.3" y="342.0" text-anchor="middle" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="12" fill="#1f2937">亿纬H1储能</text>
+<text x="24" y="386" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">来源：[30][31][32]；宁德Q3为集团整体单季毛利率（未单列储能），宁德H1、亿纬H1为储能电池分部毛利率，口径</text>
+<text x="24" y="402" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Arial, sans-serif" font-size="11" fill="#6b7280">与时间均不同，不可直接比较</text>
+</svg>

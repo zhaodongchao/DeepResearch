@@ -34,7 +34,8 @@ multi-agent-research/
 │   └── writer.md            ← 撰写人：只读文件 → report.md
 ├── scripts/
 │   ├── merge_notes.py       ← 合并 notes → sources.json + facts.json，输出覆盖表
-│   └── check_citations.py   ← 校验 [n] 引用、可选重写「参考来源」
+│   ├── check_citations.py   ← 校验 [n] 引用、可选重写「参考来源」
+│   └── make_charts.py       ← charts.json → SVG 图表（bar / line，零依赖）
 └── templates/
     ├── plan.example.json    ← 研究计划示例
     └── note.example.json    ← 研究员输出示例
@@ -102,11 +103,17 @@ python <skill>/scripts/merge_notes.py --run <run_dir>
 - `partial` / `unsupported` 的结论必须交给 Writer 修订（降级表述、改数字或删除），`severity: high` 的必须先处理再成稿；
 - 子代理偶尔写出非法 JSON（如漏了 `"fid":`），主控先 `json.load` 校验，修复或重派，不要直接吞掉。
 
-### Step 4.6 · Analyst 定量分析（可选，收尾轮）→ `analysis.md`
-当报告需要对比表（份额、价格、盈利、装机口径），派 Analyst（`roles/analyst.md`），给它 `plan.json`、`facts.json`、`sources.json`：
-- 只产出 4 张表 + 3–5 条要点，每个数字带 `[n]`，**不写正文、不引入 facts 之外的数据**；
+### Step 4.6 · Analyst 定量分析（可选，收尾轮）→ `analysis.md` + `charts.json`
+当报告需要对比表或图表（份额、价格、盈利、装机口径），派 Analyst（`roles/analyst.md`），给它 `plan.json`、`facts.json`、`sources.json`：
+- 产出 4 张表 + 3–5 条要点，每个数字带 `[n]`，**不写正文、不引入 facts 之外的数据**；
 - 口径不同必须分列（能源局 vs CNESA、SNE vs InfoLink），矛盾数据两行都保留；
-- 换算/计算要在单元格注明"（换算）""据 [n][m] 计算"；Writer 原样搬运表格，不自己重算。
+- 换算/计算要在单元格注明"（换算）""据 [n][m] 计算"；Writer 原样搬运表格，不自己重算；
+- 同时产出 `charts.json`（2–4 张图：`bar` 离散对比 / `line` 时间走势），**Analyst 不写 SVG**，由主控运行：
+  ```bash
+  python <skill>/scripts/make_charts.py --run <run_dir>   # → <run_dir>/charts/<id>.svg
+  ```
+  脚本校验 labels/values 等长、values 为数字、note 含来源；不合法直接退出码 1；
+- Writer 在对应表后嵌入 `![图 N · 标题](charts/<id>.svg)` 并加一行图注（含来源编号），**不修改 SVG、不自己画图**。
 
 ### Step 4.7 · Judge 裁决（可选，红队之后）→ `judge_rN.json`
 派 Judge（`roles/judge.md`），给它 `critique_redteam_r2.json`、`fact_check.json`、修订版报告、`plan.json`：
@@ -146,6 +153,7 @@ python <skill>/scripts/check_citations.py --run <run_dir> --fix
 11. **红队 gaps 必须可搜索裁决**：红队容易提"需要访谈/内部数据"的缺口，prompt 里要明确拒绝这类；预算有限时按 severity 取前 1–3 项。
 12. **表格交给 Analyst、措辞交给 Judge**：Writer 不自己算数、不自己裁争议；表格原样搬运，裁决措辞照改（可微调不改意）。
 13. **每轮归档**：`report_v1.md`、`report_v2.md`……最新版覆盖 `report.md`；Judge 核对时读的是上一版归档文件。
+14. **图表规格与渲染分离**：Analyst 只写 `charts.json`（2–4 张，`bar` / `line`），主控运行 `make_charts.py --run <run_dir>` 生成 SVG；Writer 只嵌入 `![图 N · 标题](charts/<id>.svg)` + 图注，不改图、不算数；每张图必须带 `subtitle` 与 `note`（含 `[n]` 与口径/换算说明）。
 
 ## 改造点
 
@@ -157,6 +165,7 @@ python <skill>/scripts/check_citations.py --run <run_dir> --fix
 | 红队攻击角度、gaps 上限 | `roles/critic_redteam.md` |
 | 事实核查范围、判定口径 | `roles/fact_checker.md` |
 | 表格样式、换算/计算规则 | `roles/analyst.md` |
+| 图表类型、配色、尺寸 | `scripts/make_charts.py`（`PALETTE`、`W/H`、`draw_bar` / `draw_line`） |
 | 落实判定标准、裁决规则 | `roles/judge.md` |
 | 报告结构、语气、引用格式 | `roles/writer.md` |
 | 覆盖门槛、事实不足阈值 | `scripts/merge_notes.py --min-facts` |
