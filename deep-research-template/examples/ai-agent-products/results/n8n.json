@@ -1,0 +1,25 @@
+{
+  "basic_info": {
+    "name": "n8n",
+    "release_date": "2019-10",
+    "one_liner": "面向技术团队的开源工作流自动化工具，支持自托管与 AI 节点"
+  },
+  "core_capabilities": {
+    "key_features": [
+      {"name": "节点式自动化", "desc": "400+ 集成节点"},
+      {"name": "AI Agent 节点", "desc": "可在流程中调用 LLM 与工具"},
+      {"name": "代码节点", "desc": "支持在流程中写 JS/Python"}
+    ],
+    "differentiator": "自动化集成数量多、自托管友好，代码节点让复杂逻辑可以落在流程里。"
+  },
+  "business_info": {
+    "pricing": "社区版开源免费；云版按工作流执行次数分档订阅",
+    "target_users": "技术团队、自动化与运维场景"
+  },
+  "ecosystem_risk": {
+    "ecosystem": "GitHub 约 12 万 star（示例数据），社区模板与集成节点多",
+    "risks": "偏技术向，非技术用户学习曲线陡；AI 能力深度不如专用 Agent 平台"
+  },
+  "community_plugins": 900,
+  "uncertain": []
+}

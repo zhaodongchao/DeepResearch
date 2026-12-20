@@ -1,0 +1,25 @@
+# outline.yaml 模板 —— 调研什么、怎么跑
+# 用法：由 scripts/init_topic.py 复制到项目目录并替换 {{占位符}}
+# 说明：只保留 items 与 execution 两块；字段定义在 fields.yaml
+
+topic: "{{TOPIC}}"
+created_at: "{{DATE}}"
+
+# 调研对象列表：name 必填；category / description 可选但建议填
+# 数量建议 5–20 个，太多请拆成多个项目
+items:
+  - name: "对象 A"
+    category: "分类一"
+    description: "一句话说明为什么把它纳入调研"
+  - name: "对象 B"
+    category: "分类一"
+    description: "一句话说明"
+  - name: "对象 C"
+    category: "分类二"
+    description: "一句话说明"
+
+# 执行配置：/research-deep 阶段读取
+execution:
+  batch_size: 2          # 每批并行启动几个子代理（建议 2–4，取决于额度与限流）
+  items_per_agent: 3     # 每个子代理负责几个 item（建议 1–3，越小越专注）
+  output_dir: "./results" # 结果 JSON 的输出目录（相对项目目录）

@@ -1,0 +1,13 @@
+{
+  "name": "Coze",
+  "release_date": "2024-02",
+  "one_liner": "字节跳动推出的一站式 AI Bot / 工作流搭建平台，低代码为主",
+  "key_features": ["低代码 Bot 搭建", "工作流编排", "插件与知识库", "一键发布到多渠道"],
+  "differentiator": "与国内内容/社交渠道打通较好，上手门槛低；[不确定] 海外版与国内版功能差异细节",
+  "pricing": "免费额度 + 按量付费（示例口径，具体档位以官网为准）",
+  "target_users": "非技术背景的创作者、运营团队、中小企业",
+  "ecosystem": "插件生态丰富，与飞书/抖音等字节系产品协同",
+  "risks": "平台锁定风险；高级定制能力受平台边界限制",
+  "github_stars": null,
+  "uncertain": ["differentiator"]
+}

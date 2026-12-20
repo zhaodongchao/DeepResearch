@@ -1,0 +1,20 @@
+# 示例项目：outline.yaml（可直接被 /research-deep 风格流程使用）
+
+topic: "AI Agent 工作流产品"
+created_at: "2026-12-19"
+
+items:
+  - name: "Dify"
+    category: "开源平台"
+    description: "开源 LLM 应用与工作流编排平台"
+  - name: "Coze"
+    category: "国内平台"
+    description: "字节跳动推出的一站式 Bot / 工作流搭建平台"
+  - name: "n8n"
+    category: "自动化平台"
+    description: "面向技术团队的工作流自动化工具，近年加入 AI Agent 能力"
+
+execution:
+  batch_size: 2
+  items_per_agent: 2
+  output_dir: "./results"

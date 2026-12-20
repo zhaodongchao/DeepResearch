@@ -1,0 +1,65 @@
+# fields.yaml 模板 —— 每个调研对象要采哪些字段
+# 用法：由 scripts/init_topic.py 复制到项目目录；按主题增删字段
+#
+# 字段属性说明：
+#   name         字段英文/中文标识（会作为 JSON 的 key，建议英文蛇形命名）
+#   description  给调研子代理看的定义，越具体越好（写清楚口径、单位、时间范围）
+#   detail_level 调研深度：极简（<30字）| 简要（1–3句）| 详细（成段，含数据与出处）
+#   required     必填字段；validate_json.py 会强制校验，缺失即判失败
+#   example      可选，示例值，帮助子代理对齐格式
+
+field_categories:
+
+  - category: 基本信息
+    fields:
+      - name: name
+        description: 调研对象的正式名称
+        detail_level: 极简
+        required: true
+        example: "对象 A"
+      - name: release_date
+        description: 首次公开发布时间，格式 YYYY-MM，无法确认写 [不确定]
+        detail_level: 极简
+        required: false
+        example: "2024-06"
+      - name: one_liner
+        description: 一句话定位（它是什么、给谁用）
+        detail_level: 简要
+        required: true
+        example: "面向开发者的开源工作流编排平台"
+
+  - category: 核心能力
+    fields:
+      - name: key_features
+        description: 3–5 项核心功能，每项一句话
+        detail_level: 简要
+        required: false
+      - name: differentiator
+        description: 与同类相比最关键的差异点，要有依据
+        detail_level: 详细
+        required: false
+
+  - category: 商业信息
+    fields:
+      - name: pricing
+        description: 定价模式与主要档位价格（注明币种与计费周期）
+        detail_level: 详细
+        required: false
+      - name: target_users
+        description: 主要目标用户群体
+        detail_level: 简要
+        required: false
+
+  - category: 生态与风险
+    fields:
+      - name: ecosystem
+        description: 集成/插件/社区生态情况（可含 star 数、插件数等量化指标）
+        detail_level: 简要
+        required: false
+      - name: risks
+        description: 已知的主要局限、争议或风险
+        detail_level: 简要
+        required: false
+
+# 预留：不确定字段列表（deep 阶段自动填充，报告阶段跳过）
+uncertain: []

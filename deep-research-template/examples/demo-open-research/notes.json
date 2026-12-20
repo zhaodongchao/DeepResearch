@@ -1,0 +1,44 @@
+[
+  {
+    "qid": "q1",
+    "claim": "（演示）要点一：与「AI Agent 工作流产品的现状与竞争格局 现状」相关的参与方较多，公开资料口径不一。",
+    "source": 1,
+    "confidence": "medium",
+    "as_of": "未注明"
+  },
+  {
+    "qid": "q1",
+    "claim": "（演示）要点一：与「AI Agent 工作流产品的现状与竞争格局 现状」相关的参与方较多，公开资料口径不一。",
+    "source": 2,
+    "confidence": "medium",
+    "as_of": "未注明"
+  },
+  {
+    "qid": "q2",
+    "claim": "（演示）要点一：与「AI Agent 工作流产品的现状与竞争格局 对比」相关的参与方较多，公开资料口径不一。",
+    "source": 5,
+    "confidence": "medium",
+    "as_of": "未注明"
+  },
+  {
+    "qid": "q2",
+    "claim": "（演示）要点一：与「AI Agent 工作流产品的现状与竞争格局 对比」相关的参与方较多，公开资料口径不一。",
+    "source": 6,
+    "confidence": "medium",
+    "as_of": "未注明"
+  },
+  {
+    "qid": "q3",
+    "claim": "（演示）要点一：与「AI Agent 工作流产品的现状与竞争格局 风险」相关的参与方较多，公开资料口径不一。",
+    "source": 9,
+    "confidence": "medium",
+    "as_of": "未注明"
+  },
+  {
+    "qid": "q3",
+    "claim": "（演示）要点一：与「AI Agent 工作流产品的现状与竞争格局 风险」相关的参与方较多，公开资料口径不一。",
+    "source": 10,
+    "confidence": "medium",
+    "as_of": "未注明"
+  }
+]

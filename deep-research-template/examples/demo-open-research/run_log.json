@@ -1,0 +1,33 @@
+{
+  "mode": "demo",
+  "question": "AI Agent 工作流产品的现状与竞争格局",
+  "date": "2026-12-19",
+  "elapsed_sec": 0.0,
+  "queries_used": 6,
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "AI Agent 工作流产品的现状与竞争格局 现状",
+        "AI Agent 工作流产品的现状与竞争格局 主要参与者",
+        "AI Agent 工作流产品的现状与竞争格局 对比",
+        "AI Agent 工作流产品的现状与竞争格局 核心能力",
+        "AI Agent 工作流产品的现状与竞争格局 风险",
+        "AI Agent 工作流产品的现状与竞争格局 趋势"
+      ],
+      "new_sources": 12,
+      "new_facts": 6
+    }
+  ],
+  "critic_last": {
+    "ready": true,
+    "gaps": [],
+    "comment": "演示模式：所有子问题均有事实"
+  },
+  "citations": {
+    "cited_sources": 6,
+    "unknown_citations": [],
+    "total_sources": 12
+  },
+  "facts": 6
+}
