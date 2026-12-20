@@ -49,7 +49,9 @@
 | Critic | plan / facts / sources / notes | `critique_rN.json` | 只读文件；按 6 条标准判 ready；给缺口查询词 |
 | Critic（红队版，可选） | 同上 + `report.md` | `critique_redteam_r2.json` | 攻击结论、找反例与遗漏；gaps ≤3 且必须能一次搜索裁决 |
 | Fact Checker（可选，推荐） | facts / sources / 8–12 个 fid | `fact_check.json` | 打开原文逐条核对；只判 supported / partial / unsupported / unreachable |
-| Writer | plan / facts / sources / critique / fact_check | `report.md` | 只用 facts 里的事实；每个论断带 `[n]`；不写参考来源 |
+| Analyst（可选，收尾轮） | plan / facts / sources | `analysis.md` | 只产出 4 张对比表 + 3–5 条要点；每个数字带 `[n]`；不写正文 |
+| Judge（可选，红队之后） | 红队意见 / 核查结论 / 上一版报告 | `judge_r3.json` | 逐条判 resolved / partially / not_addressed，evidence 必须是报告原句；裁决争议并给措辞 |
+| Writer | plan / facts / sources / critique / fact_check / analysis / judge | `report.md` | 只用 facts 里的事实；每个论断带 `[n]`；表格原样搬运；不写参考来源 |
 | 脚本 | 文件 | `sources.json` / `facts.json` / `citation_report.json` | 丢弃无 URL 事实；校验无效引用 |
 
 设计要点：**上下文隔离**（Writer 看不到搜索过程）、**一个子问题一个文件**（互不覆盖）、**停止条件先写死**（ready / 轮次 / 预算 / 无新事实，任一触发即停）、**引用可验证**（脚本校验，不靠模型自觉）。
@@ -139,6 +141,36 @@ python scripts/check_citations.py --run <run_dir> --fix    # 引用校验 + 重�
 - `f017`：原文无"首份"说法，且该文来源标注为阳光电源 → 去掉"首份"并披露利益相关方。
 
 **第 2 轮暴露的新问题**：`fact_check.json` 出现过一处键名笔误（`"f013",` 缺 `"fid":`），主控用正则修复后才解析——说明子代理输出要加 `json.load` 校验；两条 partial 都是"表述放大"而非数字错误，`roles/researcher.md` 可加一句"不要补充原文没有的'首份/最/唯一'等限定词"。
+
+### 第三轮：定量分析 + 裁判 + 终稿（17:21 → 17:30，约 8 分钟）
+
+v2 归档为 `report_v2.md`，v3 覆盖 `report.md`。
+
+| 步骤 | 执行者 | 结果 |
+|---|---|---|
+| 定量分析 | analyst-1 | `analysis.md`：4 张表（装机 10 行、出货排名 11 行、价格成本 11 行、盈利 9 行）+ 读表提示 + 要点，每个数字带 `[n]` |
+| 裁判 | judge-1 | `ready_for_final: true`；6 条攻击 5 resolved / 1 partially / 0 not_addressed；2 条 partial 核查均 resolved；给出 3 条裁决措辞 |
+| 定稿 | writer-3 | 4 张表并入对应章节；按裁决统一三处措辞；局限补到 6 条；正文约 3055 字（不含表），引用 55 处（含表 97 处） |
+| 引用校验 | `check_citations.py --fix` | 32/32 来源全部被引用、0 无效，通过 |
+
+**裁判的三条裁决（已写入报告）**
+
+| 争议点 | 裁决 | 采用措辞 |
+|---|---|---|
+| 2026 年装机是"继续扩张"还是"增速放缓" | 增速放缓、前低后高 | "累计装机继续增长，但新增呈前低后高：上半年功率同比 -18%，前三季度收窄至 -3%[3][23]" |
+| "价格战结束、转向价值竞争"是否成立 | 不成立为事实，仅会议主张 | "'价格战结束'仅为 ESIE2026 会议主张[22]；宁德 Q3 毛利率同比降 5.1pct、亿纬储能毛利率降 1.36pct，价值竞争尚未被盈利数据验证" |
+| 头部电芯议价能力回升还是承压 | 承压、待验证 | "头部电芯议价能力仍承压：高开工率[19]不足以证明回升……涨价未传导至系统端[4]" |
+
+**裁判留下的 partially_resolved 与遗留项**：海博思创/比亚迪/华为已补入正文，但工商业储能与非锂长时路线（液流、钠电）仍未覆盖 → 写入「局限」第一条；另有 4 条中低级别遗留（装机口径不衔接、2025 年底三口径、电芯 0.365 vs 0.25 元/Wh、Q3 储能分部毛利率未披露）→ 全部写入「局限」。
+
+**三版对比**
+
+| 指标 | v1 | v2 | v3 |
+|---|---|---|---|
+| 事实 / 来源 | 30 / 22 | 45 / 32 | 45 / 32 |
+| 查询次数 | 18 | 24 | 24（未新增） |
+| 对比表 | 0 | 0 | 4 张 |
+| 正文引用 / 被引用来源 | 42 / 22 | 58 / 30 | 97（含表）/ 32 |
 
 ### 复现
 

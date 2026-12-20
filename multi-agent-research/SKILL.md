@@ -29,6 +29,8 @@ multi-agent-research/
 │   ├── critic.md            ← 审稿人：判断证据够不够、缺口与矛盾
 │   ├── critic_redteam.md    ← 红队审稿人：攻击结论、找反例与遗漏（可选）
 │   ├── fact_checker.md      ← 事实核查员：打开原文核对关键数字（可选，推荐）
+│   ├── analyst.md           ← 定量分析员：facts.json → 4 张对比表（可选，收尾轮）
+│   ├── judge.md             ← 裁判：核对红队/核查意见是否落实并裁决争议（可选，收尾轮）
 │   └── writer.md            ← 撰写人：只读文件 → report.md
 ├── scripts/
 │   ├── merge_notes.py       ← 合并 notes → sources.json + facts.json，输出覆盖表
@@ -100,6 +102,19 @@ python <skill>/scripts/merge_notes.py --run <run_dir>
 - `partial` / `unsupported` 的结论必须交给 Writer 修订（降级表述、改数字或删除），`severity: high` 的必须先处理再成稿；
 - 子代理偶尔写出非法 JSON（如漏了 `"fid":`），主控先 `json.load` 校验，修复或重派，不要直接吞掉。
 
+### Step 4.6 · Analyst 定量分析（可选，收尾轮）→ `analysis.md`
+当报告需要对比表（份额、价格、盈利、装机口径），派 Analyst（`roles/analyst.md`），给它 `plan.json`、`facts.json`、`sources.json`：
+- 只产出 4 张表 + 3–5 条要点，每个数字带 `[n]`，**不写正文、不引入 facts 之外的数据**；
+- 口径不同必须分列（能源局 vs CNESA、SNE vs InfoLink），矛盾数据两行都保留；
+- 换算/计算要在单元格注明"（换算）""据 [n][m] 计算"；Writer 原样搬运表格，不自己重算。
+
+### Step 4.7 · Judge 裁决（可选，红队之后）→ `judge_rN.json`
+派 Judge（`roles/judge.md`），给它 `critique_redteam_r2.json`、`fact_check.json`、修订版报告、`plan.json`：
+- 逐条判红队 attacks 与 fact_check 的落实状态：`resolved / partially_resolved / not_addressed`，每条必须附**报告原文摘句**作 evidence；
+- 对争议点给出 `ruling` + `suggested_wording`（可直接写进报告的措辞）；
+- `ready_for_final: true` 的条件：所有 `high` 攻击 resolved 且所有 `partial/unsupported` 核查已处理；
+- Judge 不搜索、不写报告，只裁决；`remaining_issues` 由主控写入 Writer 的「局限」或触发补搜。
+
 ### Step 5 · Writer 成稿 → `report.md`
 派 Writer 子代理，prompt = `roles/writer.md` 全文 + 输入（plan.json、facts.json、sources.json，必要时 critique） + 输出 `<run_dir>/report.md`。
 Writer **只看文件**，看不到搜索过程，这是刻意的上下文隔离。
@@ -129,6 +144,8 @@ python <skill>/scripts/check_citations.py --run <run_dir> --fix
 9. **修订而非重写**：第二轮让 Writer 在 `report_v1.md` 基础上改，逐条落实红队 attacks 与 fact_check 结论；旧版归档为 `report_v1.md`。
 10. **引用编号跨轮稳定**：补搜文件用 `r2_` 前缀 + `merge_notes.py` 默认沿用已有来源编号，否则旧报告 `[n]` 会全部错位。
 11. **红队 gaps 必须可搜索裁决**：红队容易提"需要访谈/内部数据"的缺口，prompt 里要明确拒绝这类；预算有限时按 severity 取前 1–3 项。
+12. **表格交给 Analyst、措辞交给 Judge**：Writer 不自己算数、不自己裁争议；表格原样搬运，裁决措辞照改（可微调不改意）。
+13. **每轮归档**：`report_v1.md`、`report_v2.md`……最新版覆盖 `report.md`；Judge 核对时读的是上一版归档文件。
 
 ## 改造点
 
@@ -139,6 +156,8 @@ python <skill>/scripts/check_citations.py --run <run_dir> --fix
 | 判定 ready 的标准、补搜策略 | `roles/critic.md` |
 | 红队攻击角度、gaps 上限 | `roles/critic_redteam.md` |
 | 事实核查范围、判定口径 | `roles/fact_checker.md` |
+| 表格样式、换算/计算规则 | `roles/analyst.md` |
+| 落实判定标准、裁决规则 | `roles/judge.md` |
 | 报告结构、语气、引用格式 | `roles/writer.md` |
 | 覆盖门槛、事实不足阈值 | `scripts/merge_notes.py --min-facts` |
 | 引用规则、参考来源格式 | `scripts/check_citations.py` |
