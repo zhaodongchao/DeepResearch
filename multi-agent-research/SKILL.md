@@ -1,0 +1,127 @@
+---
+name: multi-agent-research
+description: "多智能体 Deep Research：Lead 规划 → 并行 Researcher 取证 → Critic 找缺口 → 补搜循环 → Writer 成稿 → 引用校验。触发词：多智能体研究、multi-agent research、深度调研、/mar"
+user-invocable: true
+version: 1.0.0
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, Agent, TaskCreate, TaskUpdate, TaskList, AskUserQuestion
+---
+
+# Multi-Agent Research —— 多智能体深度研究
+
+把研究拆成**一个主控 + 三类子代理**，主控只做「拆、派、合」，子代理各自在独立上下文里干活，结果全部落盘。
+核心思想来自 Anthropic Research 的 orchestrator-worker 模式，并补上 Critic 缺口循环与确定性的引用校验。
+
+## 何时用 / 不用
+
+| 适合 | 不适合 |
+|---|---|
+| 开放式问题、需要多路并行取证（行业格局、技术选型、竞品、政策梳理） | 单一事实查询（直接搜更快） |
+| 需要一份带引用、可核对的报告 | 强依赖、必须串行推理的任务 |
+| 想看到研究过程与缺口判断 | 预算极紧（多代理 token 约为普通对话 10–15 倍） |
+
+## 角色与文件
+
+```
+multi-agent-research/
+├── SKILL.md                 ← 本文件（Lead 的 SOP）
+├── roles/
+│   ├── researcher.md        ← 并行研究员：一个子问题 → 一个 notes/qN.json
+│   ├── critic.md            ← 审稿人：判断证据够不够、缺口与矛盾
+│   └── writer.md            ← 撰写人：只读文件 → report.md
+├── scripts/
+│   ├── merge_notes.py       ← 合并 notes → sources.json + facts.json，输出覆盖表
+│   └── check_citations.py   ← 校验 [n] 引用、可选重写「参考来源」
+└── templates/
+    ├── plan.example.json    ← 研究计划示例
+    └── note.example.json    ← 研究员输出示例
+```
+
+**运行目录**（每轮研究一个，放在工作区任意位置）：
+
+```
+<run_dir>/
+├── plan.json            主控产出：子问题、查询词、大纲、预算
+├── notes/q1.json …      各 Researcher 产出（一子问题一文件）
+├── sources.json         合并去重后的来源表（id / title / url）
+├── facts.json           带来源编号的事实清单
+├── critique_r1.json     各轮 Critic 结论
+├── report.md            终稿
+├── citation_report.json 引用校验结果
+└── run_log.md           过程记录（谁做了什么、用了多少查询）
+```
+
+## 流程（7 步）
+
+### Step 0 · 定题（可选，10 秒）
+问题模糊时用 AskUserQuestion 问清：范围/时间/地域/用途，以及「快速版（2 轮内）还是完整版（最多 3 轮）」。清楚就直接进 Step 1。
+
+### Step 1 · Lead 规划 → `plan.json`
+主控自己写（不派代理）：3–6 个子问题（尽量正交）+ 每个 2–4 个查询词（先宽后窄）+ 3–5 个章节标题 + 预算。
+格式见 `templates/plan.example.json`。写完建 `notes/` 目录。
+
+### Step 2 · 并行派发 Researcher（第一批）
+**每个子问题一个子代理，同一条消息里并行发出**（一次 3–5 个）。每个子代理的 prompt 由三部分组成：
+
+```
+[角色文件全文] roles/researcher.md
+[本次任务] 子问题编号=q1；子问题=……；建议查询词=……；查询上限=6；
+           输出文件=<run_dir>/notes/q1.json
+[纪律] 只写文件，不回传正文；完成后只回：文件路径 + 3 行摘要
+```
+
+- 用通用子代理（general-purpose / Task）即可；若你的 CodeBuddy 支持自定义子代理，可把 `roles/researcher.md` 直接注册成子代理，省去贴角色文件。
+- 用 TaskCreate 建一条进度项，名字带 qid，方便看进度。
+- 子代理失败/超时：重试 1 次；仍失败就在 `notes/qN.json` 写 `{"sub_question_id":"qN","facts":[],"notes":"worker failed"}`，交给 Critic 决定是否补派，**不要整体重跑**。
+
+### Step 3 · 合并与覆盖检查
+```bash
+python <skill>/scripts/merge_notes.py --run <run_dir>
+```
+产出 `sources.json`、`facts.json`，并打印每个子问题的事实数、独立来源数、置信度分布。退出码 1 表示有子问题事实不足（<2 条），正好作为是否需要 Critic 补搜的信号。
+
+### Step 4 · Critic 找缺口 → `critique_rN.json`
+派一个 Critic 子代理（不需要搜索工具，只读文件），prompt = `roles/critic.md` 全文 + 输入路径（plan.json、facts.json、sources.json、notes/）+ 输出路径 `critique_r1.json` + 当前轮次。
+
+- `ready: true` → 进 Step 5。
+- `ready: false` → 只对 `gaps` 里的子问题补派 Researcher（带 Critic 给的 queries），写回对应的 `notes/qN.json`（追加 facts，不覆盖原有事实）；然后 `merge_notes.py` 重跑、Critic 再判一次。
+- **停止条件**（任一满足即停）：Critic ready / 轮次达到上限（默认 2 轮补搜）/ 查询预算用尽 / 连续一轮没有新增事实。
+- 预算：总查询数默认 ≤ 24；每轮把已用查询数记进 `run_log.md`。
+
+### Step 5 · Writer 成稿 → `report.md`
+派 Writer 子代理，prompt = `roles/writer.md` 全文 + 输入（plan.json、facts.json、sources.json，必要时 critique） + 输出 `<run_dir>/report.md`。
+Writer **只看文件**，看不到搜索过程，这是刻意的上下文隔离。
+
+### Step 6 · 引用校验（确定性，不靠模型）
+```bash
+python <skill>/scripts/check_citations.py --run <run_dir> --fix
+```
+- 校验正文 `[n]` 是否都在 `sources.json` 编号范围内；统计被引用/未引用来源；`--fix` 用引用到的来源重写 `## 参考来源`。
+- 退出码 1（有无效编号）→ 把 `citation_report.json` 里的 invalid 列表交给 Writer 修一轮，最多 1 次。
+- 可选抽查：随机挑 3 条 `confidence: high` 的事实，打开 `source_url` 核对数字是否一致。
+
+### Step 7 · 交付
+向用户汇报（≤10 行）：报告路径、覆盖了哪些子问题、来源数/事实数、Critic 的遗留缺口、无效引用数。
+不要复述报告全文。若用户要归档，再提交到仓库。
+
+## 硬约束（每条都有踩坑来源）
+
+1. **主控不亲自搜**：主控只读 `facts.json` / `critique`，网页正文只在子代理上下文里出现。
+2. **子代理不回传长文**：只回「文件路径 + ≤3 行摘要」；否则主上下文会被网页内容淹没。
+3. **一个子问题一个文件**：`notes/qN.json`，互不覆盖，天然支持并行与断点续传。
+4. **派发四要素齐全**：目标、输出格式（schema）、来源与工具指引、边界（不做什么）。缺一样就会出现重复搜索或漏查。
+5. **数量按复杂度缩放**：简单问题 1 个子问题 1 个代理即可，不要为凑数硬拆。
+6. **事实必须带 URL**：没有 `source_url` 的 claim 在合并阶段直接丢弃。
+7. **不确定显式标注**：`uncertain` 数组 + `confidence`；矛盾的事实两条都留。
+8. **停止条件先写死**：轮次、查询预算、无新事实三条任一触发即停，避免无尽搜索。
+
+## 改造点
+
+| 想改什么 | 改哪里 |
+|---|---|
+| 子问题怎么拆、查询词风格 | Step 1 的规划提示（主控自己） |
+| 取证标准、事实数量、来源偏好 | `roles/researcher.md` |
+| 判定 ready 的标准、补搜策略 | `roles/critic.md` |
+| 报告结构、语气、引用格式 | `roles/writer.md` |
+| 覆盖门槛、事实不足阈值 | `scripts/merge_notes.py --min-facts` |
+| 引用规则、参考来源格式 | `scripts/check_citations.py` |
+| 并行数 / 轮次 / 查询预算 | SKILL.md Step 2、Step 4 |

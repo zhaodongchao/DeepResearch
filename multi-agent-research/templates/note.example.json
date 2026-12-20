@@ -1,0 +1,17 @@
+{
+  "sub_question_id": "q1",
+  "sub_question": "2025–2026 年国内新型储能的装机规模、招标与市场结构",
+  "queries": ["2026 新型储能 装机规模", "储能 招标 中标 2026"],
+  "facts": [
+    {
+      "claim": "截至 2025 年底，全国新型储能累计装机规模达到 XXX GW，同比增长 XX%。",
+      "value": "XXX GW / +XX%",
+      "as_of": "2026-01",
+      "source_title": "国家能源局新闻发布会",
+      "source_url": "https://example.gov.cn/...",
+      "confidence": "high"
+    }
+  ],
+  "uncertain": ["2026 年新增装机的官方口径尚未发布"],
+  "notes": "协会口径与能源局口径存在差异，已分别记录"
+}
