@@ -8,7 +8,8 @@ Deep Research（深度研究）的学习笔记与可执行模板：从主流产�
 |---|---|
 | [`DeepResearch工作原理与工作流详解.md`](./DeepResearch工作原理与工作流详解.md) | 教程正文：通用原理 → OpenAI / Gemini / Anthropic / 通义产品设计 → 内置技能逐文件拆解 → 自建蓝图与检查清单 |
 | [`deep-research-template/`](./deep-research-template/README.md) | 可执行模板包：多轮研究执行器、对象×字段调研流水线、5 个角色提示词、2 个可运行示例 |
-| [`multi-agent-research/`](./multi-agent-research/README.md) | 多智能体版 Deep Research skill：Lead + 并行 Researcher + Critic + 红队 Critic + Fact Checker + Analyst + Judge + Writer + 引用校验；含方案对比、安装说明与三轮真实运行样例（2026 年中国新型储能竞争格局，v3 含 4 张对比表） |
+| [`multi-agent-research/`](./multi-agent-research/README.md) | 多智能体版 Deep Research skill：Lead + 并行 Researcher + Critic + 红队 Critic + Fact Checker + Analyst + Judge + Writer + 引用校验；含方案对比、安装说明与四轮真实运行样例（2026 年中国新型储能竞争格局，v4 含 4 张对比表与 3 张图表） |
+| [`tools/gh_push.py`](./tools/gh_push.py) | 备用推送工具：当 `github.com` 的 git 通道被网络拦截时，通过 GitHub API（Git Data）把本地 HEAD 推到 origin，并校验远端 blob 与本地一致 |
 
 ## 快速开始
 
